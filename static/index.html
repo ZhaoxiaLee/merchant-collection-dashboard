@@ -1,0 +1,69 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>商户收缴管理</title><link rel="stylesheet" href="/style.css?v=7"><link rel="stylesheet" href="/ai.css?v=10"></head>
+<body data-screen="overview">
+<aside class="sidebar">
+  <div class="brand"><span class="brandmark">收</span><div><strong>收缴管理</strong><small>商业营运工作台</small></div></div>
+  <nav aria-label="主导航">
+    <button class="nav active" data-view="overview"><span class="navicon">▦</span>收缴总览</button>
+    <button class="nav" data-view="bills"><span class="navicon">☷</span>账单管理</button>
+    <button class="nav" data-view="import"><span class="navicon">⇧</span>数据导入</button>
+  <button class="nav" data-view="ai"><span class="navicon">✦</span>AI 智能分析</button></nav>
+  <div class="sidebar-foot"><span class="live"></span><span>本地数据库<br><small>模拟经营数据</small></span></div>
+</aside>
+<main>
+<header class="topbar"><div class="heading"><p id="crumb">经营管理 / 收缴总览</p><h1 id="title">收缴数据概览</h1><p id="period-line"></p></div><div class="topactions"><span id="asof" class="date-pill">加载中</span><a class="btn" href="/api/export" id="export">导出收缴表 <span>↓</span></a><button class="btn primary overview-import" data-go="import">导入数据 <span>＋</span></button></div></header>
+<section id="overview" class="view">
+  <div class="overview-grid">
+    <div class="metrics-grid" id="metrics" aria-label="核心收缴指标"></div>
+    <article class="panel status"><div class="panelhead"><div><h3>账单结构</h3><p>按财务状态分类</p></div></div><div id="statusChart"></div></article>
+    <article class="panel fee"><div class="panelhead"><div><h3>费用项目收缴</h3><p>本期应收与累计实收对比</p></div><div class="legend"><span><i class="l-due"></i>应收</span><span><i class="l-paid"></i>实收</span></div></div><div id="feeChart"></div></article>
+    <article class="panel trend"><div class="panelhead"><div><h3>累计收缴趋势</h3><p>按导入日期统计 · 金额（元）</p></div><div class="legend"><span><i class="l-due"></i>应收</span><span><i class="l-paid"></i>实收</span></div></div><canvas id="trendCanvas" height="160" aria-label="每日累计应收与实收趋势图"></canvas><div id="trend-empty" class="chartnote"></div></article>
+    <article class="panel attention attention-panel"><div class="panelhead"><div><h3>跟进待办</h3><p>按已约定日期识别</p></div><button class="textbtn" data-go="bills">管理账单 ›</button></div><div id="attention"></div></article>
+  </div>
+</section>
+<section id="bills" class="view hidden">
+  <div class="sectionhead"><div><h2>账单明细</h2><p>直接编辑日期和欠费原因；Enter 或离开单元格自动保存</p></div><span id="billCount" class="count"></span></div>
+  <div class="panel tablepanel">
+    <div class="filters"><input id="search" placeholder="搜索商户、账单编号或铺位号" aria-label="搜索账单"><details class="multi-filter" id="statusFilter"><summary aria-label="财务状态，可多选"><span class="filter-label">全部财务状态</span><span class="filter-chevron" aria-hidden="true">⌄</span></summary><div class="filter-menu"></div></details><details class="multi-filter" id="deadlineFilter"><summary aria-label="履约状态，可多选"><span class="filter-label">全部履约状态</span><span class="filter-chevron" aria-hidden="true">⌄</span></summary><div class="filter-menu"></div></details><details class="multi-filter" id="feeFilter"><summary aria-label="费用项目，可多选"><span class="filter-label">全部费用项目</span><span class="filter-chevron" aria-hidden="true">⌄</span></summary><div class="filter-menu"></div></details></div>
+    <div class="inline-toolbar"><span>可从 Excel 粘贴多行；以筛选后的账单顺序为准。</span><span id="inlineStatus" role="status" aria-live="polite">已保存</span><button type="button" id="retryInline" class="textbtn hidden">重试保存</button></div><datalist id="reasonChoices"><option value="等待总部财务审批"><option value="总部统一付款"><option value="经营回款不足"><option value="账单待复核"><option value="对公付款排期"><option value="已申请延期"><option value="无欠费"></datalist><div class="tablewrap"><table><thead><tr><th>商户 / 账单编号</th><th>铺位</th><th>费用项目</th><th class="num">应收</th><th class="num">实收</th><th class="num">待收</th><th>财务状态</th><th>履约状态</th><th>约定收缴日</th><th class="reason-col">欠费原因</th><th>操作</th></tr></thead><tbody id="billRows"></tbody></table></div>
+    <div class="pagination"><span id="pageText"></span><div class="page-controls"><label>每页 <select id="pageSize" aria-label="每页账单数"><option>12</option><option>30</option><option>50</option><option>100</option><option>200</option></select> 笔</label><button class="btn" id="prev">上一页</button><button class="btn" id="next">下一页</button></div></div>
+  </div>
+</section>
+<section id="import" class="view hidden">
+  <div class="sectionhead"><div><h2>导入每日财务数据</h2><p>完整月度累计快照 · 按日期顺序更新</p></div></div>
+  <div class="importgrid">
+    <article class="panel upload"><h3>上传 Excel 数据源</h3><p>选择含有「数据源」工作表的 .xlsx 文件。</p><form id="uploadForm"><label>数据日期<input id="importDate" type="date" required></label><label class="drop"><span class="uploadicon">↑</span><strong id="fileLabel">选择 Excel 文件</strong><small>仅 .xlsx，最大 10 MB</small><input id="file" type="file" accept=".xlsx" required></label><button id="uploadBtn" class="btn primary" type="submit">校验并导入</button></form></article>
+    <article class="panel demo"><div class="panelhead"><div><h3>五天模拟数据</h3><p>使用预置业务快照顺序演示</p></div></div><div class="steps" id="demoSteps"></div><button id="demoNext" class="btn primary">导入下一天</button><p class="tip">后续导入不会覆盖人工跟进。相同日期相同数据会自动跳过。</p></article>
+  </div>
+  <article class="panel importlog"><div class="panelhead"><div><h3>导入记录</h3><p>每天只保留一次有效数据。同日更新前，请撤销最近一次导入。</p></div><button class="btn danger" id="undoLatest">撤销最近一次导入</button></div><div class="tablewrap"><table><thead><tr><th>日期</th><th>来源文件</th><th class="num">账单数</th><th>状态</th></tr></thead><tbody id="importRows"></tbody></table></div></article>
+
+  <div class="sectionhead"><div><h2>每日历史汇总</h2><p>以已保存的每日快照为准</p></div></div>
+  <article class="panel tablepanel"><div class="tablewrap"><table><thead><tr><th>日期</th><th class="num">账单数</th><th class="num">本期应收</th><th class="num">累计实收</th><th class="num">待收余额</th><th class="num">今日收缴</th><th class="num">收缴率</th></tr></thead><tbody id="historyRows"></tbody></table></div></article>
+</section>
+<section id="ai" class="view hidden">
+<div class="sectionhead"><span id="aiStatus"></span><button class="btn" id="aiTest">测试连接</button></div>
+<nav id="aiPages" aria-label="智能分析">
+<button class="btn" aria-pressed="true" aria-controls="aiOverall">总体收缴</button>
+<button class="btn" aria-pressed="false" aria-controls="aiShopPage">店铺分析</button>
+</nav>
+<div class="aiWorkspace">
+<div id="aiOverall">
+<div class="sectionhead"><h2>总体收缴</h2><button class="btn" id="aiRefresh">更新总体分析与日报</button></div>
+<div id="aiOverview">
+<section class="panel aiPanel"><h2>收缴分析</h2><div id="aiAnalysis"></div></section>
+<section class="panel aiPanel"><h2>收缴日报</h2><div id="aiDaily"></div></section>
+</div>
+</div>
+<div id="aiShopPage" class="panel aiPanel hidden">
+<h2>店铺分析</h2>
+<div id="aiButtons"><input type="search" id="aiQuery" aria-label="搜索店铺" placeholder="搜索店名、铺位号或账单号">
+<button class="btn" data-kind="arrears" aria-pressed="false">欠费原因分析</button>
+<button class="btn" data-kind="strategy" aria-pressed="false">智能催收</button></div>
+<div id="aiShops"></div>
+<p id="aiMessage" role="status"></p>
+<div id="aiOutput"></div>
+</div>
+</div>
+</section></main>
+<dialog id="editor"><form id="editForm"><div class="dialoghead"><div><small id="editId"></small><h2 id="editTitle"></h2></div><button type="button" id="closeEditor" class="close" aria-label="关闭">×</button></div><div id="editSummary" class="edit-summary"></div><div class="formgrid"><label>约定收缴日<input name="promised_date" type="date"></label><label>收缴情形<select name="collection_note"><option value="">未填写</option><option>已完成</option><option>已确认收缴时间</option><option>已承诺付款</option><option>申请延期</option><option>未联系</option><option>联系未回复</option><option>账单争议</option><option>拒绝缴费</option></select></label><label class="wide">欠费原因<textarea name="reason" rows="3" placeholder="根据实际沟通填写"></textarea></label><label>最近沟通日期<input name="last_contact" type="date"></label><label>下次跟进日期<input name="next_contact" type="date"></label></div><details id="followHistory" class="follow-history"><summary>最近修改记录</summary><div id="historyList" aria-live="polite"></div></details><div class="dialogfoot"><button type="button" class="btn" id="cancelEditor">取消</button><button type="submit" class="btn primary" id="saveEditor">保存跟进</button></div></form></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="/app.js?v=6"></script><script src="/ai.js?v=13"></script></body></html>

@@ -1,0 +1,40 @@
+ .aiPanel{padding:22px;line-height:1.7;overflow-wrap:anywhere}
+#aiButtons{display:flex;gap:10px;flex-wrap:wrap}
+#aiHistory{width:100%;padding:10px;border:1px solid var(--line);border-radius:6px;color:#294450}
+#aiOutput p{white-space:pre-wrap}
+#aiMessage{color:#3564d8}
+#aiQuery{width:220px;max-width:100%}
+#aiOutput article{border:1px solid var(--line);padding:18px;border-radius:12px;margin:14px 0;overflow-wrap:anywhere}
+
+#aiShops{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;max-height:180px;overflow:auto}
+.aiScript{background:#f3f7fd;padding:14px;border-radius:8px}
+.aiScript p{margin-bottom:0}
+
+#aiOverview{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:18px}
+#aiOverview p{white-space:pre-wrap}
+#aiButtons [aria-pressed=true]{background:#dce7ff;border-color:#2858cc;box-shadow:0 0 0 3px #dce7ff}
+#aiButtons [data-kind=strategy][aria-pressed=true]{background:#d5f2ec;border-color:#08766a;box-shadow:0 0 0 3px #d5f2ec}
+#aiOutput ul{padding:0;list-style:none}
+#aiOutput li{border-top:1px solid var(--line);padding-top:12px}
+#aiPages{display:flex;gap:10px;margin-bottom:20px}
+#aiPages .btn{color:#000;font-weight:700}
+#aiPages [aria-pressed=true]{background:#dce7ff;border-color:#2858cc}
+.aiWorkspace .sectionhead{flex-wrap:wrap;gap:10px}
+.aiWorkspace h2{margin:0 0 12px}
+.aiWorkspace .sectionhead h2{margin:0}
+.aiWorkspace .aiPanel h3{margin-top:16px}
+
+#aiDaily .reasonRow{display:inline-block;width:100%;vertical-align:top;margin:5px 0;font-variant-numeric:tabular-nums}
+.reasonTrack{display:block;height:9px;margin-top:4px;background:#e6edfa;border-radius:5px;overflow:hidden}
+.reasonTrack i{display:block;height:100%;background:#3564d8;border-radius:inherit}
+
+#aiOverview h2{font-size:calc(1.5em + 2px)}
+#aiOverview p{font-size:14px}
+#aiAnalysis .collectionReview h3{font-size:17px;margin:20px 0 8px}
+#aiAnalysis p{line-height:1.85;margin:10px 0}
+#aiAnalysis .reviewLead{font-size:17px;font-weight:700;line-height:1.6}
+.collectionReview dl{display:flex;flex-wrap:wrap;gap:12px 22px;margin:10px 0}
+.collectionReview dd{margin:3px 0 0;font-weight:700;font-size:16px}
+.riskLine{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+.collectionReview ol{padding-left:22px;font-size:14px}
+.collectionReview li{margin-bottom:10px}
